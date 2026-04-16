@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backend Assignment UI</title>
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --panel: #fffaf0;
+      --text: #1f2933;
+      --muted: #52606d;
+      --line: #d9cbb3;
+      --accent: #0f766e;
+      --accent-strong: #115e59;
+      --danger: #b42318;
+      --success: #166534;
+      --shadow: 0 20px 40px rgba(31, 41, 51, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.14), transparent 30%),
+        linear-gradient(135deg, #f9f5ec 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    .shell {
+      width: min(1100px, calc(100% - 32px));
+      margin: 32px auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .hero,
+    .panel {
+      background: rgba(255, 250, 240, 0.96);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 28px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 4vw, 3rem);
+      letter-spacing: -0.03em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .panel {
+      padding: 20px;
+    }
+
+    h2,
+    h3 {
+      margin-top: 0;
+    }
+
+    form,
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    input,
+    textarea,
+    select,
+    button {
+      font: inherit;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      background: var(--accent);
+      color: white;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--accent-strong);
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: #e6fffb;
+      color: var(--accent-strong);
+      border: 1px solid rgba(15, 118, 110, 0.25);
+    }
+
+    button.danger {
+      background: #fee4e2;
+      color: var(--danger);
+      border: 1px solid rgba(180, 35, 24, 0.2);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status {
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .status.show {
+      display: block;
+    }
+
+    .status.error {
+      background: #fff0ef;
+      border-color: rgba(180, 35, 24, 0.18);
+      color: var(--danger);
+    }
+
+    .status.success {
+      background: #ecfdf3;
+      border-color: rgba(22, 101, 52, 0.18);
+      color: var(--success);
+    }
+
+    .dashboard[hidden] {
+      display: none;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .task-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      background: white;
+    }
+
+    .task-card h3 {
+      margin-bottom: 6px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 10px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #e6fffb;
+      color: var(--accent-strong);
+      font-size: 0.84rem;
+      margin-right: 8px;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 18px;
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    code {
+      background: rgba(15, 118, 110, 0.08);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <h1>Assignment API Playground</h1>
+      <p>
+        Register a user, sign in, and manage tasks from the protected dashboard.
+        The default admin bootstrap email is <code>admin@example.com</code>.
+      </p>
+    </section>
+
+    <div id="status" class="status"></div>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>Register</h2>
+        <form id="register-form">
+          <label>
+            Name
+            <input id="register-name" placeholder="Aarav Singh" required />
+          </label>
+          <label>
+            Email
+            <input id="register-email" type="email" placeholder="admin@example.com" required />
+          </label>
+          <label>
+            Password
+            <input id="register-password" type="password" minlength="6" maxlength="72" required />
+          </label>
+          <button type="submit">Create account</button>
+        </form>
+      </article>
+
+      <article class="panel">
+        <h2>Login</h2>
+        <form id="login-form">
+          <label>
+            Email
+            <input id="login-email" type="email" placeholder="admin@example.com" required />
+          </label>
+          <label>
+            Password
+            <input id="login-password" type="password" minlength="6" maxlength="72" required />
+          </label>
+          <div class="row">
+            <button type="submit">Sign in</button>
+            <button type="button" class="secondary" id="fill-demo">Fill admin demo</button>
+          </div>
+        </form>
+      </article>
+    </section>
+
+    <section id="dashboard" class="panel dashboard" hidden>
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <h2>Protected Dashboard</h2>
+          <p id="session-summary" class="meta"></p>
+        </div>
+        <button id="logout-btn" class="secondary" type="button">Logout</button>
+      </div>
+
+      <div class="grid">
+        <article class="stack">
+          <h3 id="task-form-title">Create Task</h3>
+          <form id="task-form">
+            <input type="hidden" id="task-id" />
+            <label>
+              Title
+              <input id="task-title" maxlength="120" required />
+            </label>
+            <label>
+              Description
+              <textarea id="task-description" maxlength="500" required></textarea>
+            </label>
+            <label>
+              Status
+              <select id="task-status">
+                <option value="pending">pending</option>
+                <option value="in_progress">in_progress</option>
+                <option value="done">done</option>
+              </select>
+            </label>
+            <div class="row">
+              <button type="submit" id="task-submit">Save task</button>
+              <button type="button" id="task-reset" class="secondary">Reset</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="stack">
+          <div class="row" style="justify-content: space-between;">
+            <h3>Your Tasks</h3>
+            <button type="button" id="refresh-btn" class="secondary">Refresh</button>
+          </div>
+          <div id="task-list" class="task-list"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="/frontend/app.js"></script>
+</body>
+</html>
